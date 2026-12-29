@@ -1,0 +1,16 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Tor Network HTTP Fetcher Output",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Fetch Results (Dataset)",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "torStatus": {
+      "type": "string",
+      "title": "Verified Tor Status",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/keys/TOR_STATUS"
+    }
+  }
+}
