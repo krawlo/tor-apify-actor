@@ -1,0 +1,31 @@
+[project]
+name = "tor-apify-actor"
+version = "0.1.0"
+description = "Apify Actor that routes HTTP requests through the Tor network with optional circuit rotation."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "apify>=2.0.0",
+    "httpx[socks]>=0.27.0",
+    "pydantic>=2.7.0",
+    "stem>=1.8.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
