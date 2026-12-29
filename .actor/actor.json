@@ -1,12 +1,16 @@
 {
   "actorSpecification": 1,
   "name": "tor-apify-actor",
-  "title": "Tor Network HTTP Fetcher",
-  "description": "Routes HTTP requests through the Tor network via SOCKS5h with circuit verification and optional IP rotation.",
+  "title": "Tor Network HTTP Fetcher (.onion & IP Rotation)",
+  "description": "Routes HTTP/HTTPS and .onion requests through the Tor network via SOCKS5h with circuit verification and optional IP rotation.",
   "version": "0.1",
   "meta": {
     "templateId": "python-empty"
   },
   "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
   "dockerfile": "../Dockerfile"
 }
