@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Tor Network HTTP Fetcher logo">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="65%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+    <linearGradient id="violet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C4B5FD"/>
+      <stop offset="45%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#4C1D95"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Rounded square app icon background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="98" fill="none" stroke="#4C1D95" stroke-opacity="0.45" stroke-width="3"/>
+
+  <!-- Subtle circuit ring -->
+  <circle cx="256" cy="272" r="184" fill="none" stroke="#8B5CF6" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="10 10"/>
+
+  <!-- Stylized Tor-inspired concentric onion silhouette -->
+  <g transform="translate(256, 272)">
+    <!-- Outer onion layer -->
+    <path d="M 0,-168 C 20,-122 142,-88 142,20 C 142,110 78,162 0,162 C -78,162 -142,110 -142,20 C -142,-88 -20,-122 0,-168 Z"
+          fill="none" stroke="url(#violet)" stroke-width="18" stroke-linejoin="round"/>
+    <!-- Middle onion layer -->
+    <path d="M 0,-118 C 16,-84 96,-58 96,22 C 96,82 54,118 0,118 C -54,118 -96,82 -96,22 C -96,-58 -16,-84 0,-118 Z"
+          fill="none" stroke="#A78BFA" stroke-width="14" stroke-opacity="0.9" stroke-linejoin="round"/>
+    <!-- Inner onion layer -->
+    <path d="M 0,-68 C 12,-46 52,-30 52,22 C 52,58 30,78 0,78 C -30,78 -52,58 -52,22 C -52,-30 -12,-46 0,-68 Z"
+          fill="#5B21B6" fill-opacity="0.45" stroke="#DDD6FE" stroke-width="10" stroke-linejoin="round"/>
+    <!-- Core -->
+    <circle cx="0" cy="24" r="18" fill="url(#emerald)" filter="url(#glow)"/>
+  </g>
+
+  <!-- Network relay / proxy nodes & arcs -->
+  <g stroke="url(#emerald)" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.95">
+    <path d="M 118,164 L 210,208"/>
+    <path d="M 394,164 L 302,208"/>
+    <path d="M 108,354 L 182,326"/>
+    <path d="M 404,354 L 330,326"/>
+  </g>
+  <g filter="url(#glow)">
+    <circle cx="112" cy="160" r="14" fill="#10B981" stroke="#0F172A" stroke-width="5"/>
+    <circle cx="400" cy="160" r="14" fill="#10B981" stroke="#0F172A" stroke-width="5"/>
+    <circle cx="102" cy="358" r="12" fill="#A78BFA" stroke="#0F172A" stroke-width="4"/>
+    <circle cx="410" cy="358" r="12" fill="#A78BFA" stroke="#0F172A" stroke-width="4"/>
+    <circle cx="256" cy="96" r="12" fill="#10B981" stroke="#0F172A" stroke-width="4"/>
+  </g>
+</svg>
