@@ -1,0 +1,51 @@
+{
+  "title": "Tor Network HTTP Fetcher Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Target URLs",
+      "type": "array",
+      "description": "List of HTTP/HTTPS or .onion URLs to fetch through the Tor network.",
+      "editor": "stringList",
+      "prefill": ["https://check.torproject.org/api/ip"],
+      "minItems": 1
+    },
+    "method": {
+      "title": "HTTP Method",
+      "type": "string",
+      "description": "HTTP method to use for each request.",
+      "editor": "select",
+      "enum": ["GET", "HEAD", "POST"],
+      "default": "GET"
+    },
+    "headers": {
+      "title": "Custom Headers",
+      "type": "object",
+      "description": "Optional HTTP headers sent with each request.",
+      "editor": "json",
+      "default": {}
+    },
+    "rotateCircuitPerRequest": {
+      "title": "Rotate Circuit Per Request",
+      "type": "boolean",
+      "description": "Request a new Tor circuit (NEWNYM) before each URL after the first.",
+      "default": false
+    },
+    "verifyTor": {
+      "title": "Verify Tor Exit IP",
+      "type": "boolean",
+      "description": "Check https://check.torproject.org/api/ip before fetching target URLs.",
+      "default": true
+    },
+    "timeoutSeconds": {
+      "title": "Request Timeout (seconds)",
+      "type": "integer",
+      "description": "Per-request timeout in seconds.",
+      "minimum": 5,
+      "maximum": 120,
+      "default": 30
+    }
+  },
+  "required": ["urls"]
+}
