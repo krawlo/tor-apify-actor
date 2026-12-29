@@ -40,10 +40,25 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/apify_storage/key_value_stores/default"
           cat > "$GITHUB_WORKSPACE/apify_storage/key_value_stores/default/INPUT.json" <<'EOF'
           {
-            "urls": ["https://check.torproject.org/api/ip"],
+            "urls": [
+              "https://check.torproject.org/api/ip",
+              "https://html.duckduckgo.com/html/?q=tor+network+privacy"
+            ],
             "method": "GET",
+            "headers": {
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+              "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+              "Accept-Language": "en-US,en;q=0.9",
+              "Referer": "https://html.duckduckgo.com/",
+              "DNT": "1",
+              "Upgrade-Insecure-Requests": "1",
+              "Sec-Fetch-Dest": "document",
+              "Sec-Fetch-Mode": "navigate",
+              "Sec-Fetch-Site": "same-origin",
+              "Sec-Fetch-User": "?1"
+            },
             "verifyTor": true,
-            "rotateCircuitPerRequest": false,
+            "rotateCircuitPerRequest": true,
             "timeoutSeconds": 45
           }
           EOF
@@ -56,24 +71,42 @@ jobs:
             -v "$GITHUB_WORKSPACE/apify_storage:/usr/src/app/storage" \
             tor-apify-actor
 
-      - name: Inspect and verify Tor output
+      - name: Inspect and verify Tor & DuckDuckGo output
         run: |
-          echo "=== STORAGE TREE ==="
-          find "$GITHUB_WORKSPACE/apify_storage" -maxdepth 4 -type f
+          sudo chmod -R a+rX "$GITHUB_WORKSPACE/apify_storage"
           STATUS_FILE="$GITHUB_WORKSPACE/apify_storage/key_value_stores/default/TOR_STATUS.json"
           if [ ! -f "$STATUS_FILE" ]; then
             STATUS_FILE="$GITHUB_WORKSPACE/apify_storage/key_value_stores/default/TOR_STATUS"
           fi
-          echo "=== TOR_STATUS ($STATUS_FILE) ==="
+          echo "=== TOR_STATUS ==="
           cat "$STATUS_FILE"
           echo ""
-          echo "=== DATASET ==="
-          find "$GITHUB_WORKSPACE/apify_storage/datasets/default" -name '*.json' -exec sh -c 'echo "--- $1 ---"; cat "$1"; echo ""' _ {} \;
           python3 -c '
-          import json, pathlib, sys
-          p = pathlib.Path(sys.argv[1])
-          status = json.loads(p.read_text())
+          import json, pathlib, re, sys
+          status = json.loads(pathlib.Path(sys.argv[1]).read_text())
           assert status.get("is_tor") is True, f"Expected is_tor=True, got {status}"
           assert status.get("ip"), f"Expected exit IP, got {status}"
           print("LIVE TOR CHECK PASSED:", status)
+
+          records = sorted(
+              p for p in pathlib.Path("apify_storage/datasets/default").glob("*.json")
+              if not p.name.startswith("__")
+          )
+          assert len(records) == 2, f"Expected 2 dataset records, got {len(records)}"
+          for rec_path in records:
+              rec = json.loads(rec_path.read_text())
+              body = rec.get("body") or ""
+              title_match = re.search(r"<title[^>]*>(.*?)</title>", body, re.I | re.S)
+              title = title_match.group(1).strip() if title_match else None
+              print(f"--- {rec_path.name} ---")
+              print({
+                  "url": rec.get("url"),
+                  "ok": rec.get("ok"),
+                  "status_code": rec.get("status_code"),
+                  "tor_ip": rec.get("tor_ip"),
+                  "elapsed_ms": rec.get("elapsed_ms"),
+                  "title": title,
+                  "body_length": len(body),
+                  "error": rec.get("error"),
+              })
           ' "$STATUS_FILE"
