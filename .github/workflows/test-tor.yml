@@ -51,21 +51,29 @@ jobs:
       - name: Run Actor container live against Tor
         run: |
           docker run --rm \
+            -e CRAWLEE_STORAGE_DIR=/usr/src/app/storage \
             -e APIFY_LOCAL_STORAGE_DIR=/usr/src/app/storage \
             -v "$GITHUB_WORKSPACE/apify_storage:/usr/src/app/storage" \
             tor-apify-actor
 
       - name: Inspect and verify Tor output
         run: |
-          echo "=== TOR_STATUS ==="
-          cat "$GITHUB_WORKSPACE/apify_storage/key_value_stores/default/TOR_STATUS.json"
+          echo "=== STORAGE TREE ==="
+          find "$GITHUB_WORKSPACE/apify_storage" -maxdepth 4 -type f
+          STATUS_FILE="$GITHUB_WORKSPACE/apify_storage/key_value_stores/default/TOR_STATUS.json"
+          if [ ! -f "$STATUS_FILE" ]; then
+            STATUS_FILE="$GITHUB_WORKSPACE/apify_storage/key_value_stores/default/TOR_STATUS"
+          fi
+          echo "=== TOR_STATUS ($STATUS_FILE) ==="
+          cat "$STATUS_FILE"
           echo ""
           echo "=== DATASET ==="
           find "$GITHUB_WORKSPACE/apify_storage/datasets/default" -name '*.json' -exec sh -c 'echo "--- $1 ---"; cat "$1"; echo ""' _ {} \;
           python3 -c '
-          import json, pathlib
-          status = json.loads(pathlib.Path("apify_storage/key_value_stores/default/TOR_STATUS.json").read_text())
+          import json, pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          status = json.loads(p.read_text())
           assert status.get("is_tor") is True, f"Expected is_tor=True, got {status}"
           assert status.get("ip"), f"Expected exit IP, got {status}"
           print("LIVE TOR CHECK PASSED:", status)
-          '
+          ' "$STATUS_FILE"
