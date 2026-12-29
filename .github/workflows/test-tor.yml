@@ -1,0 +1,71 @@
+name: Test & Verify Tor Actor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Run unit tests
+        run: pytest -v
+
+  docker-tor-live:
+    needs: unit-and-lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t tor-apify-actor .
+
+      - name: Prepare local Apify input
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/apify_storage/key_value_stores/default"
+          cat > "$GITHUB_WORKSPACE/apify_storage/key_value_stores/default/INPUT.json" <<'EOF'
+          {
+            "urls": ["https://check.torproject.org/api/ip"],
+            "method": "GET",
+            "verifyTor": true,
+            "rotateCircuitPerRequest": false,
+            "timeoutSeconds": 45
+          }
+          EOF
+
+      - name: Run Actor container live against Tor
+        run: |
+          docker run --rm \
+            -e APIFY_LOCAL_STORAGE_DIR=/usr/src/app/storage \
+            -v "$GITHUB_WORKSPACE/apify_storage:/usr/src/app/storage" \
+            tor-apify-actor
+
+      - name: Inspect and verify Tor output
+        run: |
+          echo "=== TOR_STATUS ==="
+          cat "$GITHUB_WORKSPACE/apify_storage/key_value_stores/default/TOR_STATUS.json"
+          echo ""
+          echo "=== DATASET ==="
+          find "$GITHUB_WORKSPACE/apify_storage/datasets/default" -name '*.json' -exec sh -c 'echo "--- $1 ---"; cat "$1"; echo ""' _ {} \;
+          python3 -c '
+          import json, pathlib
+          status = json.loads(pathlib.Path("apify_storage/key_value_stores/default/TOR_STATUS.json").read_text())
+          assert status.get("is_tor") is True, f"Expected is_tor=True, got {status}"
+          assert status.get("ip"), f"Expected exit IP, got {status}"
+          print("LIVE TOR CHECK PASSED:", status)
+          '
