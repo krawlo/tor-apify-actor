@@ -1,0 +1,58 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Results Overview",
+      "transformation": {
+        "fields": [
+          "url",
+          "method",
+          "ok",
+          "status_code",
+          "tor_ip",
+          "elapsed_ms",
+          "body_truncated",
+          "error"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "url": {
+            "label": "URL",
+            "format": "link"
+          },
+          "method": {
+            "label": "Method",
+            "format": "text"
+          },
+          "ok": {
+            "label": "OK",
+            "format": "boolean"
+          },
+          "status_code": {
+            "label": "Status",
+            "format": "number"
+          },
+          "tor_ip": {
+            "label": "Tor Exit IP",
+            "format": "text"
+          },
+          "elapsed_ms": {
+            "label": "Time (ms)",
+            "format": "number"
+          },
+          "body_truncated": {
+            "label": "Truncated",
+            "format": "boolean"
+          },
+          "error": {
+            "label": "Error",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}
